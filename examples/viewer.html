@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>examples/sample.dxf</title>
+<style>
+body{font-family:sans-serif;margin:16px}
+#wrap{display:flex;gap:16px;flex-wrap:wrap}
+svg{border:1px solid #ccc;background:#fff;max-width:100%;height:auto;cursor:crosshair}
+#list{min-width:240px}
+button{margin:8px 0;padding:6px 12px}
+</style></head><body>
+<h2>examples/sample.dxf</h2>
+<p>図面をクリックすると、一番近い寸法・文字に番号が付きます。</p>
+<div id="wrap">
+<svg id="dwg" viewBox="-20.75 -20.75 126.5 106.5" width="800"><text x="10.00" y="45.00" font-size="3.5" fill="#222">SUS304</text>
+<text x="80.00" y="45.00" font-size="3.5" fill="#222">M6x1.0</text>
+<text x="50.00" y="5.00" font-size="3.5" fill="#222">50</text>
+<line x1="0.00" y1="65.00" x2="100.00" y2="65.00" stroke="#888" stroke-width="0.3"/>
+<line x1="100.00" y1="65.00" x2="100.00" y2="-15.00" stroke="#888" stroke-width="0.3"/>
+<line x1="100.00" y1="-15.00" x2="0.00" y2="-15.00" stroke="#888" stroke-width="0.3"/>
+<line x1="0.00" y1="-15.00" x2="0.00" y2="65.00" stroke="#888" stroke-width="0.3"/>
+<circle cx="50.00" cy="25.00" r="15.00" fill="none" stroke="#888" stroke-width="0.3"/>
+<g id="marks"></g></svg>
+<div id="list"><h3>番号一覧</h3><ol id="items"></ol>
+<button id="dl">JSONをダウンロード</button></div>
+</div>
+<script>
+const entities=[{"kind":"TEXT","text":"SUS304","x":10,"y":20,"measurement":null},{"kind":"TEXT","text":"M6x1.0","x":80,"y":20,"measurement":null},{"kind":"DIMENSION","text":"50","x":50,"y":60,"measurement":50},];
+const annotations=[];
+const svg=document.getElementById('dwg');
+const marks=document.getElementById('marks');
+const items=document.getElementById('items');
+const maxY=85.75, minY=-20.75;
+svg.addEventListener('click',ev=>{
+  const pt=svg.createSVGPoint(); pt.x=ev.clientX; pt.y=ev.clientY;
+  const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const dx=p.x, dy=maxY-(p.y-minY);
+  let best=null,bd=1e18;
+  for(const e of entities){const d=Math.hypot(e.x-dx,e.y-dy); if(d<bd){bd=d;best=e;}}
+  if(!best) return;
+  const n=annotations.length+1;
+  annotations.push({number:n,x:dx,y:dy,kind:best.kind,text:best.text,measurement:best.measurement,distance:bd});
+  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r',4);
+  c.setAttribute('fill','none');c.setAttribute('stroke','red');c.setAttribute('stroke-width',0.5);
+  marks.appendChild(c);
+  const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+  t.setAttribute('x',p.x+5);t.setAttribute('y',p.y);t.setAttribute('font-size',4);t.setAttribute('fill','red');
+  t.textContent='('+n+')'; marks.appendChild(t);
+  const li=document.createElement('li');
+  li.textContent=best.text+(best.measurement!=null?' （測定値 '+best.measurement+'）':'');
+  items.appendChild(li);
+});
+document.getElementById('dl').addEventListener('click',()=>{
+  const blob=new Blob([JSON.stringify(annotations,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='annotations.json';a.click();
+});
+</script></body></html>

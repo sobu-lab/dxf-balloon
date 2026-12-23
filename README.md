@@ -23,16 +23,19 @@ cargo build --release
 
 # 番号入りのDXFを書き出す
 .\target\release\dxf-balloon.exe export examples\sample.dxf annotations.json numbered.dxf
+
+# 図面ビューアー（1ファイルHTML）を書き出す。ブラウザで開いてクリックすると番号が付く
+.\target\release\dxf-balloon.exe view examples\sample.dxf viewer.html
 ```
 
 ## 確認済み（2026-12-24、Linux）
 
-- cargo test: 3件合格
+- cargo test: 4件合格
 - サンプルDXFで list / nearest / annotate / export が動作
-- releaseビルド約344KB（サイズ最適化設定入り）
+- releaseビルド約351KB（サイズ最適化設定入り）
 
 ## まだ無いもの
 
-- 図面を表示してクリックする画面（今は座標を数字で渡す）
+- 実図面での表示確認（線・円・文字・寸法のみ描画。ブロックや曲線は未対応）
 - 実図面での検証（会社の形式がDXFかどうか未確認）
 - 寸法の公差・規格表記の解釈
